@@ -17,3 +17,7 @@ spring:
               uri: ${CURSOS_URL:http://localhost:8082}
               predicates:
                 - Path=/api/cursos/**
+            - id: productos-service
+              uri: ${CURSOS_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/cursos/**

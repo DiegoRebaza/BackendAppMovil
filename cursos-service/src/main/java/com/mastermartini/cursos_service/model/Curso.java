@@ -1,5 +1,6 @@
 package com.mastermartini.cursos_service.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -27,6 +28,15 @@ public class Curso {
     @Enumerated(EnumType.STRING)
     private EstadoCurso estado = EstadoCurso.PENDIENTE;
 
-    private String videoUrl;     // URL o ID de YouTube
+    // YOUTUBE: URL o ID de YouTube.
+    // ARCHIVO: ruta relativa para reproducir, "api/cursos/{id}/video".
+    private String videoUrl;
     private String autorEmail;
+
+    @Enumerated(EnumType.STRING)
+    private TipoVideo tipoVideo = TipoVideo.YOUTUBE;
+
+    // Nombre del archivo guardado en el servidor. No se expone en la API.
+    @JsonIgnore
+    private String archivoVideo;
 }
