@@ -1,0 +1,63 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: martini
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [martini-net]
+
+  usuarios-service:
+    build: ./usuarios-service
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/martini_usuarios?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=America/Santiago"
+      SPRING_DATASOURCE_USERNAME: martini
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:+UseSerialGC"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [martini-net]
+
+  cursos-service:
+    build: ./cursos-service
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/martini_cursos?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=America/Santiago"
+      SPRING_DATASOURCE_USERNAME: martini
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:+UseSerialGC"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [martini-net]
+
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    ports:
+      - "80:8080"
+    environment:
+      USUARIOS_URL: http://usuarios-service:8081
+      CURSOS_URL: http://cursos-service:8082
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:+UseSerialGC"
+    depends_on:
+      - usuarios-service
+      - cursos-service
+    networks: [martini-net]
+
+networks:
+  martini-net:
+
+volumes:
+  mysql-data:

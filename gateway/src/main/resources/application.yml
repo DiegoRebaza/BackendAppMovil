@@ -1,0 +1,23 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: usuarios-service
+              uri: ${USUARIOS_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/usuarios/**
+            - id: cursos-service
+              uri: ${CURSOS_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/cursos/**
+            - id: productos-service
+              uri: ${CURSOS_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/cursos/**
