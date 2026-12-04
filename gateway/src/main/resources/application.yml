@@ -10,14 +10,10 @@ spring:
         webflux:
           routes:
             - id: usuarios-service
-              uri: ${USUARIOS_URL:http://usuarios-service:8081}
+              uri: ${USUARIOS_URL:http://localhost:8081}
               predicates:
                 - Path=/api/usuarios/**
-              filters:
-                - StripPrefix=1
             - id: cursos-service
-              uri: ${CURSOS_URL:http://cursos-service:8082}
+              uri: ${CURSOS_URL:http://localhost:8082}
               predicates:
                 - Path=/api/cursos/**
-              filters:
-                - StripPrefix=1

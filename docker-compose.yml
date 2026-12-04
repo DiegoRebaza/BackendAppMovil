@@ -3,9 +3,9 @@ services:
     image: mysql:8.4
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-      MYSQL_DATABASE: mastermartini_db
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: martini
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
       - mysql-data:/var/lib/mysql
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -20,8 +20,9 @@ services:
     build: ./usuarios-service
     restart: unless-stopped
     environment:
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/mm_users?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC"
-      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/martini_usuarios?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=America/Santiago"
+      SPRING_DATASOURCE_USERNAME: martini
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
       JAVA_TOOL_OPTIONS: "-Xmx256m -XX:+UseSerialGC"
     depends_on:
       mysql:
@@ -32,8 +33,9 @@ services:
     build: ./cursos-service
     restart: unless-stopped
     environment:
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/mm_cursos?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC"
-      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/martini_cursos?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=America/Santiago"
+      SPRING_DATASOURCE_USERNAME: martini
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
       JAVA_TOOL_OPTIONS: "-Xmx256m -XX:+UseSerialGC"
     depends_on:
       mysql:
@@ -44,7 +46,7 @@ services:
     build: ./gateway
     restart: unless-stopped
     ports:
-      - "80:8080"          # único puerto publicado hacia afuera
+      - "80:8080"
     environment:
       USUARIOS_URL: http://usuarios-service:8081
       CURSOS_URL: http://cursos-service:8082

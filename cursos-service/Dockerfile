@@ -13,5 +13,5 @@ WORKDIR /app
 RUN useradd --system --no-create-home spring
 COPY --from=build /app/target/*.jar app.jar
 USER spring
-EXPOSE 8081
+EXPOSE 8082
 ENTRYPOINT ["java", "-jar", "app.jar"]
